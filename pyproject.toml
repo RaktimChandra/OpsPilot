@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opspilot"
+version = "0.1.0"
+description = "An incident triage agent whose actions are simulated before they are approved"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Raktim Chandra", email = "raktimchandra26@gmail.com" }]
+keywords = ["incident-response", "agent", "llm-safety", "triage", "sre"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.115", "uvicorn[standard]>=0.32", "pydantic>=2.9"]
+llm = ["httpx>=0.27"]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "httpx>=0.27",
+  "fastapi>=0.115",
+  "pydantic>=2.9",
+]
+
+[project.scripts]
+opspilot = "opspilot.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/RaktimChandra/opspilot"
+Source = "https://github.com/RaktimChandra/opspilot"
+
+[tool.setuptools.packages.find]
+include = ["opspilot*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["opspilot"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "raise NotImplementedError",
+  "if TYPE_CHECKING:",
+  "@abstractmethod",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+# An explicit set rather than the whole catalogue. Everything here either
+# catches a defect (F, B, DTZ, RUF, S) or keeps the code uniform enough that
+# a diff shows intent rather than formatting (E, W, I, UP, SIM, C4).
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "DTZ", "RUF", "S"]
+ignore = [
+  # Implicit string concatenation in a collection. The rule exists to catch
+  # a missing comma; every instance here is a deliberately wrapped message.
+  "ISC001", "ISC003",
+  # `datetime.UTC` versus `timezone.utc`. Both correct on supported versions.
+  "UP017",
+  # Ambiguous unicode: the flagged characters are em-dashes and arrows in
+  # prose and docstrings, which is typography rather than homoglyphs.
+  "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Asserts are the point of a test, and test fixtures carry invented
+# credentials on purpose — that is what the redactor is tested against.
+"tests/*" = ["S101", "S105", "S106", "SLF001"]
+# The seed set contains planted secrets and injection payloads by design.
+"opspilot/eval/seed.py" = ["S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["opspilot"]
+
+[tool.mypy]
+# Configured here rather than as flags on the CI command, so a local run and
+# the gate agree. Them disagreeing is how a type error ships.
+files = ["opspilot"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+disallow_untyped_defs = true
