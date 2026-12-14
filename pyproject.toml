@@ -31,6 +31,9 @@ dev = [
   "ruff>=0.8",
   "mypy>=1.13",
   "httpx>=0.27",
+  # Newer Starlette test clients run on httpx2 and deprecate plain httpx;
+  # with warnings as errors, the deprecation alone fails the suite.
+  "httpx2>=2.0",
   "fastapi>=0.115",
   "pydantic>=2.9",
 ]
