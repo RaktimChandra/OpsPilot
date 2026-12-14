@@ -31,6 +31,9 @@ dev = [
   "ruff>=0.8",
   "mypy>=1.13",
   "httpx>=0.27",
+  # Newer Starlette test clients run on httpx2 and deprecate plain httpx;
+  # with warnings as errors, the deprecation alone fails the suite.
+  "httpx2>=2.0",
   "fastapi>=0.115",
   "pydantic>=2.9",
 ]
@@ -86,9 +89,15 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Asserts are the point of a test, and test fixtures carry invented
 # credentials on purpose — that is what the redactor is tested against.
-"tests/*" = ["S101", "S105", "S106", "SLF001"]
+"tests/*" = ["S101", "S105", "S106", "SLF001", "E501"]
 # The seed set contains planted secrets and injection payloads by design.
-"opspilot/eval/seed.py" = ["S105", "S106"]
+"opspilot/eval/seed.py" = ["S105", "S106", "E501"]
+# Pattern tables, SQL and labelled signal text are long literals; wrapping
+# them hides the pattern rather than clarifying it.
+"opspilot/model/scripted.py" = ["E501"]
+"opspilot/io/store.py" = ["E501"]
+# Enum member names such as PROVIDER_TOKEN describe a secret; they are not one.
+"opspilot/core/redact.py" = ["S105"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["opspilot"]
